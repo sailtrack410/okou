@@ -819,8 +819,8 @@ internal fun ChatComposerField(
         model.draftImageVisit?.takeIf {
             it.targetKey == target.key && it.draftKey == draftKey
         }
-    val pdfVisit =
-        model.draftPdfVisit?.takeIf {
+    val fileVisit =
+        model.draftFileVisit?.takeIf {
             it.targetKey == target.key && it.draftKey == draftKey
         }
     LaunchedWhenInteractive(returnImage, attachments.isEmpty()) {
@@ -978,13 +978,17 @@ internal fun ChatComposerField(
                             editAvailable = editingEnabled,
                             horizontalContentPadding = horizontalPadding,
                             dismissToken = dismissOverlaysToken,
-                            openLocalPdf = { key ->
+                            openLocalFile = { attachment, kind ->
                                 if (restoreImageKeyboard) keyboard?.hide()
-                                model.showDraftPdf(
-                                    ChatDraftPdfVisit(
+                                model.showDraftFile(
+                                    ChatDraftFileVisit(
                                         target.key,
                                         draftKey,
-                                        key,
+                                        attachment.key,
+                                        kind,
+                                        attachment.filename,
+                                        attachment.resolvedContentType(),
+                                        attachment.size,
                                         restoreImageKeyboard,
                                     ),
                                 )
@@ -1380,17 +1384,18 @@ internal fun ChatComposerField(
             }
         }
     }
-    if (pdfVisit != null) {
-        key(pdfVisit) {
-            ChatDraftPdfViewer(
+    if (fileVisit != null) {
+        key(fileVisit) {
+            ChatDraftFileViewer(
                 model,
                 target,
-                pdfVisit,
+                fileVisit,
                 attachments,
                 listPaneWidth?.dp,
             ) {
-                model.showDraftPdf(null)
-                if (pdfVisit.restoreKeyboard) restoreKeyboard = true else returnImage = pdfVisit.key
+                model.showDraftFile(null)
+                if (fileVisit.restoreKeyboard) restoreKeyboard = true
+                else returnImage = fileVisit.key
             }
         }
     }
